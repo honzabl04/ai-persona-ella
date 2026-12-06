@@ -32,6 +32,8 @@ if (!process.env.OPENAI_API_KEY) {
 
 // Create the Express application.
 const app = express();
+const conversations = new Map();
+const maxHistoryMessages = 20;
 
 // Hosting platforms often provide their own PORT environment variable.
 // When running locally, this demo falls back to port 3000.
@@ -66,16 +68,26 @@ app.post("/api/chat", async (req, res) => {
   // Validate that req.body.prompt exists and is a string.
   // Optional chaining (?.) avoids an error if req.body is missing.
   const prompt = typeof req.body?.prompt === "string" ? req.body.prompt.trim() : "";
+  const conversationId =
+    typeof req.body?.conversationId === "string" ? req.body.conversationId : "";
 
   if (!prompt) {
     return res.status(400).json({ error: "Prompt cannot be empty." });
   }
 
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(conversationId)) {
+    return res.status(400).json({ error: "Invalid conversation ID." });
+  }
+
   try {
-    // Run the Persona Agent using this one prompt as input.
-    // At this stage the demo is intentionally stateless: each request is
-    // independent and previous interview turns are not sent automatically.
-    const result = await run(ellaAgent, prompt);
+    const history = conversations.get(conversationId) || [];
+    const input = [
+      ...history,
+      { role: "user", content: [{ type: "input_text", text: prompt }] },
+    ];
+    const result = await run(ellaAgent, input);
+
+    conversations.set(conversationId, result.history.slice(-maxHistoryMessages));
 
     // Send only the final text response back to the browser as JSON.
     return res.json({ response: result.finalOutput });

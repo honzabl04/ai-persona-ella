@@ -168,3 +168,29 @@ Persona identity, interests, and behavior guidelines live in **src/personas/001.
 - **Memory seems to work only in the interface:** inspect the requests to `/api/chat` and confirm earlier turns reach the Agent.
 
 Do not publish API keys, personal interview data, or material you do not have permission to distribute.
+
+## Session Memory Plan
+
+I’ll inspect the server request flow and browser chat logic, then outline a minimal session-scoped design without changing files.
+
+Read 
+Completed with input: {
+  "path": "C:\\FA\\NCKU\\PRODUCT DESIGN\\ai-persona-2026-student-demo\\src\\index.js"
+}
+
+Read 
+Completed with input: {
+  "path": "C:\\FA\\NCKU\\PRODUCT DESIGN\\ai-persona-2026-student-demo\\public\\app.js"
+}
+
+## Proposed plan
+
+1. **Keep the UI flow unchanged.** In `public/app.js`, create a random conversation ID once per browser tab and retain it in `sessionStorage`. Include that ID with the existing `prompt` in each `/api/chat` request. Message rendering, loading state, and error handling can stay as they are.
+
+2. **Keep history on the server, keyed by conversation ID.** In `src/index.js`, maintain a history for each ID rather than one global transcript. For each request, pass the saved turns plus the new prompt to the Agent, using the SDK’s supported message-input format. After a successful response, save the user prompt and Agent reply for the next turn.
+
+3. **Handle failures and isolation deliberately.** Don’t save a failed Agent turn as a completed exchange. Because separate tabs/browser sessions have separate IDs, their histories remain separate. Keep the history bounded to avoid sending an indefinitely growing transcript.
+
+4. **Verify the behavior.** Check that a follow-up question can refer to an earlier turn, a separate browser session starts with no prior history, and the existing chat UI still handles successful and failed requests as before.
+
+This simple in-memory server store suits the demo; its history would be lost on server restart and wouldn’t be shared across multiple server instances.
