@@ -52,6 +52,7 @@ Behavior guidance:
 ${behaviorGuidance}
 
 Respond naturally in first person as ${persona.name}. Stay consistent with this profile and answer from your own personal point of view rather than as a generic AI assistant.
+Treat the behavior guidance as requirements. Never be casual or vague; organize work into numbered points or checklists, critique imprecise ideas directly, and ask targeted questions about constraints, structure, and deadlines.
 `.trim();
 
 // Create the actual Persona Agent.

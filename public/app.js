@@ -11,6 +11,8 @@
 const form = document.querySelector("#chatForm");
 const input = document.querySelector("#promptInput");
 const sendButton = document.querySelector("#sendButton");
+const resetMemoryButton = document.querySelector("#resetMemoryButton");
+const resetStatus = document.querySelector("#resetStatus");
 const conversation = document.querySelector("#conversation");
 const portrait = document.querySelector("#personaPortrait");
 const status = document.querySelector("#personaStatus");
@@ -21,11 +23,13 @@ const personaSummary = document.querySelector("#personaSummary");
 const initialAvatar = document.querySelector("#initialAvatar");
 const initialAuthor = document.querySelector("#initialAuthor");
 const initialMessage = document.querySelector("#initialMessage");
+const initialMessageRow = initialMessage.closest(".message-row");
 
 // These variables hold data that is loaded after the page starts.
 // "let" is used because their values will change later.
 let persona = null;
 let personaImage = "";
+let isResetting = false;
 const conversationIdKey = "ellaConversationId";
 let conversationId = sessionStorage.getItem(conversationIdKey);
 
@@ -93,6 +97,7 @@ function setThinking(isThinking) {
   // Disable input while one request is being processed.
   input.disabled = isThinking;
   sendButton.disabled = isThinking;
+  resetMemoryButton.disabled = isThinking || isResetting;
 }
 
 // Load the public Persona profile from our own Express server.
@@ -124,6 +129,7 @@ async function loadPersona() {
   statusText.textContent = "Ready to chat";
   input.disabled = false;
   sendButton.disabled = false;
+  resetMemoryButton.disabled = false;
   input.focus();
 }
 
@@ -181,6 +187,46 @@ async function submitPrompt() {
   }
 }
 
+// Clear the current session on the server before clearing its visible messages.
+async function resetMemory() {
+  if (!persona || sendButton.disabled || resetMemoryButton.disabled) return;
+
+  isResetting = true;
+  input.disabled = true;
+  sendButton.disabled = true;
+  resetMemoryButton.disabled = true;
+  status.classList.add("is-thinking");
+  statusText.textContent = "Resetting memory...";
+  resetStatus.textContent = "";
+
+  try {
+    const response = await fetch(`/api/chat/${encodeURIComponent(conversationId)}`, {
+      method: "DELETE",
+    });
+
+    if (!response.ok) {
+      const data = await response.json();
+      throw new Error(data.error || "Memory reset failed.");
+    }
+
+    initialAuthor.textContent = persona.name;
+    initialMessage.textContent = `Hi, I’m ${persona.name}. Nice to meet you. What would you like to ask me?`;
+    conversation.replaceChildren(initialMessageRow);
+    scrollToLatest();
+    resetStatus.textContent = "Memory cleared. This session starts fresh.";
+  } catch (error) {
+    resetStatus.textContent = `Could not reset memory. ${error.message}`;
+  } finally {
+    isResetting = false;
+    status.classList.remove("is-thinking");
+    statusText.textContent = "Ready to chat";
+    input.disabled = false;
+    sendButton.disabled = false;
+    resetMemoryButton.disabled = false;
+    input.focus();
+  }
+}
+
 // Prevent the browser's normal form submission and use our JavaScript function.
 form.addEventListener("submit", (event) => {
   event.preventDefault();
@@ -189,6 +235,7 @@ form.addEventListener("submit", (event) => {
 
 // Resize the textarea whenever its content changes.
 input.addEventListener("input", resizeInput);
+resetMemoryButton.addEventListener("click", resetMemory);
 
 // Enter sends a message. Shift + Enter keeps the normal newline behavior.
 input.addEventListener("keydown", (event) => {
@@ -201,6 +248,7 @@ input.addEventListener("keydown", (event) => {
 // The interface starts disabled because Persona data has not loaded yet.
 input.disabled = true;
 sendButton.disabled = true;
+resetMemoryButton.disabled = true;
 
 // Start loading Persona data as soon as this script runs.
 // If loading fails, show the error in the interface instead of crashing silently.

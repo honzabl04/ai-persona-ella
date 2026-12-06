@@ -65,7 +65,13 @@
         ></textarea>
         <button id="sendButton" type="submit">Send</button>
       </form>
-      <p class="composer-hint">Press Enter to send · Shift + Enter for a new line</p>
+      <div class="composer-footer">
+        <p class="composer-hint">Press Enter to send · Shift + Enter for a new line</p>
+        <button id="resetMemoryButton" class="reset-button" type="button" disabled>
+          Reset Memory
+        </button>
+        <p id="resetStatus" class="reset-status" role="status" aria-live="polite"></p>
+      </div>
     </section>
   </main>
 

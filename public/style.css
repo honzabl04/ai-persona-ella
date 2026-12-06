@@ -295,10 +295,44 @@ textarea:disabled {
 
 .composer-hint {
   margin: 0;
-  padding: 0 20px 16px;
+  padding: 0;
   background: #ffffff;
   color: #8a939e;
   font-size: 0.76rem;
+}
+
+.composer-footer {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 16px;
+  align-items: center;
+  padding: 0 18px 16px;
+  background: #ffffff;
+}
+
+.reset-button {
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 13px;
+  border: 1px solid #cfd6de;
+  background: #ffffff;
+  color: #46515e;
+  font-size: 0.82rem;
+}
+
+.reset-button:hover:not(:disabled) {
+  background: #f3f5f7;
+}
+
+.reset-status {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #8a4b36;
+  font-size: 0.8rem;
+}
+
+.reset-status:empty {
+  display: none;
 }
 
 .sr-only {
@@ -359,7 +393,15 @@ textarea:disabled {
     grid-template-columns: 1fr;
   }
 
+  .composer-footer {
+    grid-template-columns: 1fr;
+  }
+
   button {
+    width: 100%;
+  }
+
+  .reset-button {
     width: 100%;
   }
 }

@@ -194,3 +194,43 @@ Completed with input: {
 4. **Verify the behavior.** Check that a follow-up question can refer to an earlier turn, a separate browser session starts with no prior history, and the existing chat UI still handles successful and failed requests as before.
 
 This simple in-memory server store suits the demo; its history would be lost on server restart and wouldn’t be shared across multiple server instances.
+
+## Ella Variation Plan
+
+Read 
+Completed with input: {
+  "path": "C:\\FA\\NCKU\\PRODUCT DESIGN\\ai-persona-2026-student-demo\\src\\personas\\001.json"
+}
+
+Read 
+Completed with input: {
+  "path": "C:\\FA\\NCKU\\PRODUCT DESIGN\\ai-persona-2026-student-demo\\src\\agent.js"
+}
+
+Read 
+Completed with input: {
+  "path": "C:\\FA\\NCKU\\PRODUCT DESIGN\\ai-persona-2026-student-demo\\src\\index.js"
+}
+
+Read 
+Completed with input: {
+  "path": "C:\\FA\\NCKU\\PRODUCT DESIGN\\ai-persona-2026-student-demo\\public\\app.js"
+}
+
+## Plan
+
+1. **Redesign Ella’s persona** in `001.json`: replace the cheerful, relaxed traits with a strict, systematic senior architect. Update her behavior guidance to require concise, structured responses, direct critique, precise follow-up questions about constraints, structure, and deadlines, and meticulous use of color-coded folders, numbered tabs, and checklists. Preserve unrelated profile details unless they conflict with the new role.
+
+2. **Add a server-side reset operation** in `index.js`: add an endpoint that validates the conversation ID and deletes its entry from the server’s `conversations` map. Return a clear success response and report invalid IDs explicitly.
+
+3. **Add the visible button and browser behavior**: inspect `index.html` and `style.css` to place and style a “Reset Memory” button consistently with the chat UI. In `app.js`, call the reset endpoint first; only on success, clear the displayed conversation and restore its initial state. Keep the existing conversation ID so the next message starts with an empty server history. Prevent resetting during an active chat request, and show reset failures without pretending the history was cleared.
+
+4. **Update agent instructions if needed** in `agent.js` so the generated instructions clearly reinforce the new structured voice, drawing from the updated persona guidance.
+
+5. **Verify** the JSON loads, the UI button is visible and usable, a reset clears both the displayed messages and server-side history, and subsequent messages start a fresh conversation.
+
+### Design Rationale & Verification
+
+- **What changed:** Redesigned Ella in `src/personas/001.json` into a strict, systematic architect obsessed with folders and structure, and added a "Reset Memory" button to the chat interface.
+- **Why:** To create a clear behavioral contrast against the original casual Ella and give users direct control over session memory.
+- **How verified:** Tested with vague vs. structured prompts to confirm her strict, organized tone, and verified that clicking "Reset Memory" makes her forget previously shared facts (Cookie test).

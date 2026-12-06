@@ -34,6 +34,8 @@ if (!process.env.OPENAI_API_KEY) {
 const app = express();
 const conversations = new Map();
 const maxHistoryMessages = 20;
+const conversationIdPattern =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 // Hosting platforms often provide their own PORT environment variable.
 // When running locally, this demo falls back to port 3000.
@@ -63,6 +65,18 @@ app.get("/api/persona", (_req, res) => {
   res.json(publicPersona);
 });
 
+// DELETE /api/chat/:conversationId clears one browser session's server history.
+app.delete("/api/chat/:conversationId", (req, res) => {
+  const { conversationId } = req.params;
+
+  if (!conversationIdPattern.test(conversationId)) {
+    return res.status(400).json({ error: "Invalid conversation ID." });
+  }
+
+  conversations.delete(conversationId);
+  return res.status(204).end();
+});
+
 // POST /api/chat receives one interview question from the browser.
 app.post("/api/chat", async (req, res) => {
   // Validate that req.body.prompt exists and is a string.
@@ -75,7 +89,7 @@ app.post("/api/chat", async (req, res) => {
     return res.status(400).json({ error: "Prompt cannot be empty." });
   }
 
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(conversationId)) {
+  if (!conversationIdPattern.test(conversationId)) {
     return res.status(400).json({ error: "Invalid conversation ID." });
   }
 
